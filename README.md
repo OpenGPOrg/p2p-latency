@@ -91,3 +91,11 @@ Run the unit and loopback integration test suite (uses Python's stdlib `unittest
 ```bash
 uv run python -m unittest discover -s tests -v
 ```
+
+## Experiment Reports
+
+Benchmark findings, topology analyses, and sanitized raw outputs live in [`reports/`](reports/README.md):
+
+- [Reports Index & PII Redaction Guide](reports/README.md)
+- [Experiment 001: Local Wi-Fi (`DIRECT`) vs. Mobile Hotspot (`RELAY`)](reports/001-local-wifi-vs-mobile-hotspot.md)
+- [Report Template](reports/TEMPLATE.md)
