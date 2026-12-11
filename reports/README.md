@@ -2,11 +2,14 @@
 
 Chronological series of P2P latency and transport benchmarks conducted with [`bench_iroh.py`](../bench_iroh.py) (`iroh==1.2.0`). Each report is self-contained and preserves sanitized raw terminal outputs alongside topology context and technical analysis.
 
+> **Start here:** Read [`SUMMARY.md`](SUMMARY.md) for a cross-experiment synthesis and visual charts comparing all runs so far.
+
 ## Experiment Index
 
 | ID | Date | Topology | Payload & Hops | Path Outcomes | Echo p50 RTT | Key Takeaway | Report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 001 | 2026-12-10 | Local Wi-Fi vs. Mobile Hotspot | 64 KiB × 100 (`warmup=5`) | `DIRECT` vs. `RELAY` | `35.58 ms` vs. `1044.22 ms` | Direct LAN upgrades in 357 ms (~18 ms 1-way); mobile hotspot CGNAT forces `aps1-1` relay detour (~30× slower). | [001-local-wifi-vs-mobile-hotspot.md](001-local-wifi-vs-mobile-hotspot.md) |
+| 002 | 2026-12-11 | University Server: SoftEther VPN vs. No VPN (bidirectional) | 64 KiB × 100 (`warmup=5`) | `DIRECT` (VPN) vs. `RELAY` | `220.56–225.25 ms` vs. `899.83–979.35 ms` | UDP-accelerated VPN (~4.2× faster) beats `aps1-1` relay caused by campus firewall, but server→client bursts lost `871` packets (`MTU 1500` > `MSS 1309`). | [002-university-server-vpn-vs-no-vpn.md](002-university-server-vpn-vs-no-vpn.md) |
 
 ## Naming Convention
 
@@ -15,8 +18,10 @@ Reports use a zero-padded three-digit sequence prefix followed by a short hyphen
 ```text
 reports/
 ├── README.md
+├── SUMMARY.md
 ├── TEMPLATE.md
-└── NNN-short-description.md   # e.g., 002-home-fiber-to-home-broadband.md
+├── assets/                    # Reproducible SVGs generated via scripts/generate_charts.py
+└── NNN-short-description.md   # e.g., 003-home-fiber-to-home-broadband.md
 ```
 
 ## Adding a New Report

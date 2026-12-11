@@ -81,8 +81,13 @@ Each echo opens a fresh bidirectional QUIC stream (`open_bi()`) rather than addi
 ## Interpreting Results
 
 - **Path (`DIRECT` vs `RELAY`)**: check `Path (before)` and `Path (after)`. `DIRECT` means UDP hole punching succeeded and packets flow directly peer-to-peer; `RELAY` means packets traversed an n0 relay server.
-- **QUIC path RTT**: the transport-layer smoothed RTT observed by `noq`/QUIC on the selected path (reported at integer millisecond granularity).
-- **Echo RTT (`p50`, `p95`, `p99`)**: full application-level stream round-trip (request + echo back). For symmetric links, `p50 / 2` estimates one-way transfer time for the tested payload size. Use `--bytes 64` to isolate baseline propagation latency from payload serialization/congestion-window effects.
+- **QUIC path RTT**: the transport-layer smoothed RTT observed by `noq`/QUIC on the selected path (reported at integer millisecond granularity) — closest to single-packet wire propagation / TTFB latency.
+- **Echo RTT (`p50`, `p95`, `p99`)**: full-message store-and-forward round-trip (**Time-to-Last-Byte / TTLB**), not Time-to-First-Byte. For symmetric links, `p50 / 2` estimates one-way transfer time for the tested payload size. Use `--bytes 64` to isolate baseline propagation latency from payload serialization/congestion-window effects.
+
+### What Is Measured (TTLB vs. TTFB) & Why `64 KiB`
+
+- **Store-and-forward full message (TTLB):** `echo_once()` times `open_bi()` → sending all bytes + `FIN` → the receiver buffering the entire payload via `read_to_end()` before echoing → the sender reading the final echoed byte + `FIN` (`128 KiB` total on the wire for the `64 KiB` default; payload generation and verification stay outside the timer).
+- **Why `64 KiB` (`65,536 B`):** In LLM decode (`seq_len = 1`, `FP16`/`BF16`), a single hidden-state tensor is `8–16 KiB` (`hidden_dim = 4096–8192`), so small decode batches (`batch = 4–8`) or `FP32` / micro-batch activations land around `64 KiB` — and downstream layers must receive the full tensor before running compute. On the network, `64 KiB` spans `~46–55` UDP datagrams each way (larger than QUIC's `~12 KiB` initial `cwnd`), exposing congestion-window ramp-up, MTU fragmentation, burst loss, and relay throttling that tiny pings hide.
 
 ## Running Tests
 
@@ -96,6 +101,8 @@ uv run python -m unittest discover -s tests -v
 
 Benchmark findings, topology analyses, and sanitized raw outputs live in [`reports/`](reports/README.md):
 
+- [Summary of Key Findings & Charts](reports/SUMMARY.md)
 - [Reports Index & PII Redaction Guide](reports/README.md)
 - [Experiment 001: Local Wi-Fi (`DIRECT`) vs. Mobile Hotspot (`RELAY`)](reports/001-local-wifi-vs-mobile-hotspot.md)
+- [Experiment 002: University Server — SoftEther VPN (`DIRECT` Overlay) vs. No VPN (`RELAY`)](reports/002-university-server-vpn-vs-no-vpn.md)
 - [Report Template](reports/TEMPLATE.md)
